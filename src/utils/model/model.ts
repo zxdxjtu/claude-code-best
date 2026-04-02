@@ -34,6 +34,10 @@ export type ModelName = string
 export type ModelSetting = ModelName | ModelAlias | null
 
 export function getSmallFastModel(): ModelName {
+  // OpenAI-compatible provider: use the same model for all roles
+  if (getAPIProvider() === 'openai' && process.env.OPENAI_MODEL) {
+    return process.env.OPENAI_MODEL
+  }
   return process.env.ANTHROPIC_SMALL_FAST_MODEL || getDefaultHaikuModel()
 }
 
@@ -90,6 +94,10 @@ export function getUserSpecifiedModelSetting(): ModelSetting | undefined {
  * @returns The resolved model name to use
  */
 export function getMainLoopModel(): ModelName {
+  // OpenAI-compatible provider: use OPENAI_MODEL directly, skip Anthropic resolution
+  if (getAPIProvider() === 'openai' && process.env.OPENAI_MODEL) {
+    return process.env.OPENAI_MODEL
+  }
   const model = getUserSpecifiedModelSetting()
   if (model !== undefined && model !== null) {
     return parseUserSpecifiedModel(model)

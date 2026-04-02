@@ -420,6 +420,10 @@ function syncRemoteEvalToDisk(): void {
  * Check if GrowthBook operations should be enabled
  */
 function isGrowthBookEnabled(): boolean {
+  // Skip for OpenAI-compatible providers — no Anthropic infrastructure available.
+  if (process.env.OPENAI_API_KEY && process.env.OPENAI_BASE_URL) {
+    return false
+  }
   // GrowthBook depends on 1P event logging.
   return is1PEventLoggingEnabled()
 }

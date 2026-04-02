@@ -9,28 +9,47 @@ This is a **reverse-engineered / decompiled** version of Anthropic's official Cl
 ## Commands
 
 ```bash
-# Install dependencies
+# Install dependencies (requires Bun >= 1.3.11, run `bun upgrade` first)
 bun install
 
-# Dev mode (direct execution via Bun)
+# Dev mode (direct execution via Bun, version shows 888)
 bun run dev
 # equivalent to: bun run src/entrypoints/cli.tsx
 
 # Pipe mode
 echo "say hello" | bun run src/entrypoints/cli.tsx -p
 
-# Build (outputs dist/cli.js, ~25MB)
+# Build (code splitting, outputs dist/cli.js + ~450 chunks, works with both Bun and Node.js)
 bun run build
+
+# Lint (Biome, only checks src/)
+bun run lint
+bun run lint:fix
+
+# Format (Biome, only writes to src/ .ts files; .tsx uses semicolons + 120 line width)
+bun run format
+
+# Test
+bun test                    # run all tests
+bun test path/to/file.test.ts  # run a single test file
+
+# Health check
+bun run health
+
+# Dead code detection
+bun run check:unused
 ```
 
-No test runner is configured. No linter is configured.
+### Git Hooks
+
+A pre-commit hook runs `biome lint` on staged `src/**/*.{ts,tsx,js,jsx}` files. Configured via `.githooks/pre-commit` (activated by `bun run prepare`).
 
 ## Architecture
 
 ### Runtime & Build
 
 - **Runtime**: Bun (not Node.js). All imports, builds, and execution use Bun APIs.
-- **Build**: `bun build src/entrypoints/cli.tsx --outdir dist --target bun` — single-file bundle.
+- **Build**: `build.ts` uses `Bun.build` with code splitting → `dist/cli.js` entry + ~450 chunks. Post-processes `import.meta.require` for Node.js compatibility.
 - **Module system**: ESM (`"type": "module"`), TSX with `react-jsx` transform.
 - **Monorepo**: Bun workspaces — internal packages live in `packages/` resolved via `workspace:*`.
 

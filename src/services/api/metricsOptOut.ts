@@ -58,6 +58,11 @@ async function _checkMetricsEnabledAPI(): Promise<MetricsStatus> {
     return { enabled: false, hasError: false }
   }
 
+  // Skip metrics check for OpenAI-compatible providers — no Anthropic API to call.
+  if (process.env.OPENAI_API_KEY && process.env.OPENAI_BASE_URL) {
+    return { enabled: false, hasError: false }
+  }
+
   try {
     const data = await withOAuth401Retry(_fetchMetricsEnabled, {
       also403Revoked: true,
@@ -126,6 +131,11 @@ async function refreshMetricsStatus(): Promise<MetricsStatus> {
  * an extra one during the 24h window is acceptable.
  */
 export async function checkMetricsEnabled(): Promise<MetricsStatus> {
+  // Skip for OpenAI-compatible providers — no Anthropic API to call.
+  if (process.env.OPENAI_API_KEY && process.env.OPENAI_BASE_URL) {
+    return { enabled: false, hasError: false }
+  }
+
   // Service key OAuth sessions lack user:profile scope → would 403.
   // API key users (non-subscribers) fall through and use x-api-key auth.
   // This check runs before the disk read so we never persist auth-state-derived

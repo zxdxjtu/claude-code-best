@@ -139,6 +139,10 @@ export async function shutdown1PEventLogging(): Promise<void> {
  * metrics opt-out via API. It follows the same pattern as Statsig event logging.
  */
 export function is1PEventLoggingEnabled(): boolean {
+  // Skip for OpenAI-compatible providers — no Anthropic event logging API available.
+  if (process.env.OPENAI_API_KEY && process.env.OPENAI_BASE_URL) {
+    return false
+  }
   // Respect standard analytics opt-outs
   return !isAnalyticsDisabled()
 }

@@ -197,6 +197,7 @@ import {
   TOOL_SEARCH_TOOL_NAME,
 } from '../../tools/ToolSearchTool/prompt.js'
 import { count } from '../../utils/array.js'
+import { queryModelViaOpenAI } from './openai/query.js'
 import { insertBlockAfterToolResults } from '../../utils/contentArray.js'
 import { validateBoundedIntEnvVar } from '../../utils/envValidation.js'
 import { safeParseJSON } from '../../utils/json.js'
@@ -1026,6 +1027,18 @@ async function* queryModel(
   StreamEvent | AssistantMessage | SystemAPIErrorMessage,
   void
 > {
+  // OpenAI-compatible provider routing — bypass all Anthropic-specific logic
+  if (getAPIProvider() === 'openai') {
+    yield* queryModelViaOpenAI(
+      messages,
+      systemPrompt,
+      tools,
+      signal,
+      options,
+    )
+    return
+  }
+
   // Check cheap conditions first — the off-switch await blocks on GrowthBook
   // init (~10ms). For non-Opus models (haiku, sonnet) this skips the await
   // entirely. Subscribers don't hit this path at all.
